@@ -27,7 +27,7 @@ Chạy lệnh sau để cài đặt phiên bản mới nhất:
 flutter pub add vnpay_payment_flutter
 ```
 
-Hoặc thêm thủ công vào file `pubspec.yaml`:
+Hoặc thêm thủ công vào file `pubspec.yaml`
 
 ## ⚙️ Cấu hình
 
@@ -105,8 +105,8 @@ import 'package:vnpay_payment_flutter/vnpay_payment_flutter.dart';
 
 // Khởi tạo với thông tin từ VNPAY Merchant Portal
 final vnpayPayment = VNPAYPayment(
-  tmnCode: "QSH8CM1P",           // ⚠️ Thay bằng TMN Code của bạn
-  hashSecret: "MMPPY5JGKXN...",  // ⚠️ Thay bằng Hash Secret của bạn
+  tmnCode: "TMN_CODE_CỦA_BẠN",           // ⚠️ Thay bằng TMN Code của bạn
+  hashSecret: "HASH_SECRET_CỦA_BẠN...",  // ⚠️ Thay bằng Hash Secret của bạn
   isSandbox: true,               // true: Test mode, false: Production
 );
 ```
@@ -233,62 +233,6 @@ flutter run
 - Xử lý deeplink callback
 - Hiển thị chi tiết trạng thái giao dịch
 
-## 📊 Mã phản hồi
-
-Thư viện tích hợp đầy đủ các mã lỗi từ [VNPAY API Documentation](https://sandbox.vnpayment.vn/apis/docs/bang-ma-loi/)
-
-### Mã giao dịch thanh toán
-
-| Code         | Ý nghĩa                                    | Tình trạng |
-| ------------ | -------------------------------------------- | ------------ |
-| **00** | ✅ Giao dịch thành công                   | Thành công |
-| **07** | ⚠️ Trừ tiền OK, giao dịch bị nghi ngờ | Thành công |
-| 09           | Thẻ/TK chưa đăng ký InternetBanking     | Thất bại   |
-| 10           | Xác thực thẻ/TK sai > 3 lần              | Thất bại   |
-| 11           | Hết hạn chờ thanh toán                   | Thất bại   |
-| 12           | Thẻ/TK bị khóa                            | Thất bại   |
-| 13           | Nhập sai OTP                                | Thất bại   |
-| 24           | Khách hàng hủy giao dịch                 | Thất bại   |
-| 51           | Không đủ tiền                            | Thất bại   |
-| 65           | Vượt hạn mức giao dịch trong ngày      | Thất bại   |
-| 75           | Ngân hàng đang bảo trì                  | Thất bại   |
-| 79           | Nhập sai mật khẩu > số lần quy định   | Thất bại   |
-| 99           | Các lỗi khác                              | Thất bại   |
-
-Sử dụng `VNPayResponseCode` class để lấy chi tiết:
-
-```dart
-final responseCode = VNPayResponseCode.getByCode('00');
-print(responseCode.code);        // '00'
-print(responseCode.message);     // 'Giao dịch thành công'
-print(responseCode.description); // 'Giao dịch thanh toán thành công'
-print(responseCode.isSuccess);   // true
-```
-
-## 📚 Tài liệu & Hỗ trợ
-
-- 📖 [VNPAY API Documentation](https://sandbox.vnpayment.vn/apis/docs)
-- 🔑 [Response Codes Reference](https://sandbox.vnpayment.vn/apis/docs/bang-ma-loi/)
-- 📝 [Payment Integration Guide](https://sandbox.vnpayment.vn/apis/docs/thanh-toan-pay/pay.html)
-- 💬 **Support**: support.vnpayment@vnpay.vn | 1900 55 55 77
-
-## ✅ Checklist tích hợp
-
-- [ ] Đăng ký tài khoản VNPAY Merchant
-- [ ] Lấy TMN Code & Hash Secret từ VNPAY
-- [ ] Cài đặt thư viện (`flutter pub add`)
-- [ ] Cấu hình Intent Filter Android
-- [ ] Cấu hình CFBundleURLTypes iOS
-- [ ] Khởi tạo `VNPAYPayment` với credentials
-- [ ] Tạo payment URL bằng `generatePaymentUrl()`
-- [ ] Mở URL bằng `url_launcher`
-- [ ] Setup `AppLinks` listener để nhận deeplink
-- [ ] Xác minh chữ ký bằng `verifyResponse()` ⚠️ **QUAN TRỌNG**
-- [ ] Kiểm tra response code bằng `VNPayResponseCode`
-- [ ] Hiển thị trạng thái giao dịch cho người dùng
-- [ ] Test với Sandbox credentials
-- [ ] Chuyển sang Production credentials
-
 ## 🤝 Đóng góp
 
 Phát hiện lỗi hoặc có đề xuất? Vui lòng tạo issue hoặc pull request tại GitHub.
@@ -299,136 +243,4 @@ MIT License - xem file [LICENSE](LICENSE)
 
 ## ⚖️ Tuyên bố miễn trừ trách nhiệm
 
-Gói thư viện này là một triển khai của bên thứ ba và không trực thuộc chính thức VNPAY. Vui lòng tham khảo [Tài liệu API VNPAY chính thức](https://sandbox.vnpayment.vn/apis/docs) để biết thêm chi tiết.
-
----
-
-**Version**: 2.1.0
-**Last Updated**: December 2025
-**Flutter**: >= 3.0
-**Dart**: >= 3.0
-
-### 2. Tạo URL thanh toán
-
-```dart
-final now = DateTime.now();
-final txnRef = 'ORD_${now.millisecondsSinceEpoch}';
-
-final paymentUrl = vnpayPayment.generatePaymentUrl(
-  txnRef: txnRef,  // Mã đơn hàng duy nhất
-  amount: 100000,  // Số tiền (VND)
-  orderInfo: 'Thanh toán đơn hàng #123',
-  returnUrl: 'vnpaypayment://return',  // Deeplink scheme
-  ipAddr: '192.168.1.1',  // IP của khách hàng
-  orderType: 'billpayment',
-  expireDate: now.add(Duration(minutes: 15)),
-);
-
-print('Payment URL: $paymentUrl');
-```
-
-### 3. Mở trang thanh toán
-
-```dart
-if (await canLaunchUrl(Uri.parse(paymentUrl))) {
-  await launchUrl(
-    Uri.parse(paymentUrl),
-    mode: LaunchMode.externalApplication,  // Mở bằng browser
-  );
-}
-```
-
-### 4. Xử lý kết quả thanh toán
-
-```dart
-class PaymentPage extends StatefulWidget {
-  @override
-  State<PaymentPage> createState() => _PaymentPageState();
-}
-
-class _PaymentPageState extends State<PaymentPage> with WidgetsBindingObserver {
-  late AppLinks _appLinks;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _initAppLinks();
-  }
-
-  void _initAppLinks() {
-    _appLinks = AppLinks();
-  
-    // Lắng nghe deeplink khi app đang chạy
-    _appLinks.uriLinkStream.listen(
-      (uri) {
-        debugPrint('Deeplink received: $uri');
-        if (uri.scheme == 'vnpaypayment' && uri.host == 'return') {
-          _handlePaymentReturn(uri);
-        }
-      },
-      onError: (err) {
-        debugPrint('Deeplink error: $err');
-      },
-    );
-  }
-
-  void _handlePaymentReturn(Uri uri) {
-    final params = uri.queryParameters;
-    debugPrint('Payment params: $params');
-
-    // 1. Xác minh chữ ký
-    final isValid = vnpayPayment.verifyResponse(params);
-    if (!isValid) {
-      showDialog(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text('⚠️ Lỗi bảo mật'),
-          content: Text('Chữ ký không hợp lệ!'),
-          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text('OK'))],
-        ),
-      );
-      return;
-    }
-
-    // 2. Lấy thông tin mã lỗi
-    final responseCodeStr = params['vnp_ResponseCode'] ?? '99';
-    final responseCode = VNPayResponseCode.getByCode(responseCodeStr);
-
-    // 3. Hiển thị kết quả
-    if (responseCode.isSuccess) {
-      showDialog(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text('✅ ${responseCode.message}'),
-          content: Text(
-            'Mã đơn: ${params['vnp_TxnRef']}\n'
-            'Số tiền: ${int.parse(params['vnp_Amount'] ?? '0') ~/ 100} VND\n'
-            '${responseCode.description}',
-          ),
-          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text('OK'))],
-        ),
-      );
-    } else {
-      showDialog(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text('❌ ${responseCode.message}'),
-          content: Text(
-            'Mã lỗi: $responseCodeStr\n'
-            'Mã đơn: ${params['vnp_TxnRef']}\n'
-            '${responseCode.description}',
-          ),
-          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Thử lại'))],
-        ),
-      );
-    }
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-}
-```
+Gói thư viện này là một triển khai của bên thứ ba và không trực thuộc chính thức VNPAY. Vui lòng tham khảo [Tài liệu API VNPAY chính thức](https://sandbox.vnpayment.vn/apis/docs/thanh-toan-pay/pay.html) để biết thêm chi tiết.
